@@ -19,7 +19,9 @@ Tinkercad provides a simulation environment where this circuit can be virtually 
 
 
 ## Circuit Diagram:
- 
+
+ <img width="940" height="480" alt="image" src="https://github.com/user-attachments/assets/e97a5341-3f3b-488b-b2da-6dc1cefdc504" />
+
 ## Procedure: //Modify the procedure based on your circuit
 
 Step 1: Set Up the Tinkercad Environment
@@ -53,14 +55,69 @@ Step 7: Save Your Work
 
 
 ## Code:
+```C
+#include "ArduinoGraphics.h"
+#include "Arduino_LED_Matrix.h"
 
+ArduinoLEDMatrix matrix;
+
+#define TRIG_PIN 9
+#define ECHO_PIN 10
+
+void setup() {
+  Serial.begin(9600);
+
+  pinMode(TRIG_PIN, OUTPUT);
+  pinMode(ECHO_PIN, INPUT);
+
+  matrix.begin();
+}
+
+void loop() {
+  // Measure distance
+  digitalWrite(TRIG_PIN, LOW);
+  delayMicroseconds(2);
+
+  digitalWrite(TRIG_PIN, HIGH);
+  delayMicroseconds(10);
+  digitalWrite(TRIG_PIN, LOW);
+
+  long duration = pulseIn(ECHO_PIN, HIGH);
+
+  float distance = duration * 0.0343 / 2.0;
+
+  Serial.print("Distance: ");
+  Serial.print(distance, 1);
+  Serial.println(" cm");
+
+  // Convert to integer for display
+  int d = (int)(distance + 0.5);
+
+  char text[5];
+  sprintf(text, "%d", d);
+
+  // Static display
+  matrix.beginDraw();
+
+  matrix.clear();               // Clear previous text
+  matrix.stroke(0xFFFFFFFF);
+  matrix.textFont(Font_4x6);
+
+  // Draw text (no scrolling)
+  matrix.text(text, 0, 7);
+
+  matrix.endDraw();
+
+  delay(100);
+}
+}
+```
 
 ## Output:
- 
 
+<img width="767" height="680" alt="image" src="https://github.com/user-attachments/assets/12b0bf3d-d04e-4cd2-99d5-ee621706565b" />
+<img width="1600" height="900" alt="image" src="https://github.com/user-attachments/assets/2e2addba-5766-4ae9-bbc3-052de82590ec" />
 
 ## Result
 
-
-Result:
 The simulation successfully measured the distance between the ultrasonic sensor  HC-SR04 and the object. The real-time distance values were accurately displayed on the serial monitor in centimeters.
